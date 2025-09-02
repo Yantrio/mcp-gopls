@@ -69,7 +69,7 @@ func (c *Client) Initialize(ctx context.Context, rootURI string) error {
 				Definition: DefinitionClientCapabilities{},
 				References: ReferenceClientCapabilities{},
 				Hover:      HoverClientCapabilities{},
-				Rename:     RenameClientCapabilities{
+				Rename: RenameClientCapabilities{
 					PrepareSupport: true,
 				},
 			},

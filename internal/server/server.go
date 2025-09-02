@@ -5,19 +5,26 @@ import (
 	"fmt"
 
 	"github.com/mark3labs/mcp-go/server"
+	"github.com/yantrio/mcp-gopls/internal/config"
 	"github.com/yantrio/mcp-gopls/internal/gopls"
 	"github.com/yantrio/mcp-gopls/internal/tools"
 )
 
 type Server struct {
-	mcpServer *server.MCPServer
-	manager   *gopls.Manager
+	mcpServer  *server.MCPServer
+	manager    *gopls.Manager
+	toolConfig *config.ToolConfig
 }
 
-func New(goplsPath, workspaceRoot string) (*Server, error) {
+func New(goplsPath, workspaceRoot string, toolConfig *config.ToolConfig) (*Server, error) {
 	manager, err := gopls.NewManager(goplsPath, workspaceRoot)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create gopls manager: %w", err)
+	}
+
+	// Use default config if none provided (backward compatibility)
+	if toolConfig == nil {
+		toolConfig = config.NewToolConfig()
 	}
 
 	mcpServer := server.NewMCPServer(
@@ -38,11 +45,12 @@ func New(goplsPath, workspaceRoot string) (*Server, error) {
 	)
 
 	s := &Server{
-		mcpServer: mcpServer,
-		manager:   manager,
+		mcpServer:  mcpServer,
+		manager:    manager,
+		toolConfig: toolConfig,
 	}
 
-	// Register all tools
+	// Register tools based on configuration
 	s.registerTools()
 
 	return s, nil
@@ -64,8 +72,13 @@ func (s *Server) registerTools() {
 	toolList := tools.GetTools(s.manager)
 	handlers := tools.GetToolHandlers(s.manager)
 
-	// Register each tool with its handler
+	// Register each tool with its handler, filtered by configuration
 	for _, tool := range toolList {
+		// Check if this tool is enabled in the configuration
+		if !s.toolConfig.IsToolEnabled(tool.Name) {
+			continue
+		}
+
 		if handler, ok := handlers[tool.Name]; ok {
 			s.mcpServer.AddTool(tool, handler)
 		}

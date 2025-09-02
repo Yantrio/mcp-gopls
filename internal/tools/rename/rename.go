@@ -87,24 +87,24 @@ func NewHandler(manager *gopls.Manager) server.ToolHandlerFunc {
 		defer client.CloseDocument(ctx, uri)
 
 		position := utils.ConvertPosition(line, column)
-		
+
 		// First, check if rename is possible at this location
 		prepareResult, prepareErr := client.PrepareRename(ctx, uri, position)
 		if prepareErr != nil {
 			// If prepareRename fails, it might mean rename is not supported at this location
 			// Let's still try the rename operation
 		}
-		
+
 		// Debug info
-		debugInfo := fmt.Sprintf("Debug - Position: line=%d, col=%d (0-indexed: line=%d, col=%d)\n", 
+		debugInfo := fmt.Sprintf("Debug - Position: line=%d, col=%d (0-indexed: line=%d, col=%d)\n",
 			line, column, position.Line, position.Character)
 		if prepareResult != nil {
-			debugInfo += fmt.Sprintf("PrepareRename result: placeholder=%s, range=[%d:%d-%d:%d]\n", 
-				prepareResult.Placeholder, 
+			debugInfo += fmt.Sprintf("PrepareRename result: placeholder=%s, range=[%d:%d-%d:%d]\n",
+				prepareResult.Placeholder,
 				prepareResult.Range.Start.Line, prepareResult.Range.Start.Character,
 				prepareResult.Range.End.Line, prepareResult.Range.End.Character)
 		}
-		
+
 		workspaceEdit, err := client.Rename(ctx, uri, position, newName)
 		if err != nil {
 			return nil, fmt.Errorf("rename failed: %w (debug: %s)", err, debugInfo)
@@ -217,14 +217,14 @@ func applyEditsToFile(filePath string, edits []lsp.TextEdit) error {
 			// Multi-line edit
 			startLineContent := lines[startLine]
 			endLineContent := lines[endLine]
-			
+
 			if startChar > len(startLineContent) || endChar > len(endLineContent) {
 				return fmt.Errorf("invalid character position in multi-line edit")
 			}
 
 			// Create new content
 			newContent := startLineContent[:startChar] + edit.NewText + endLineContent[endChar:]
-			
+
 			// Replace the lines
 			newLines := append(lines[:startLine], newContent)
 			if endLine+1 < len(lines) {

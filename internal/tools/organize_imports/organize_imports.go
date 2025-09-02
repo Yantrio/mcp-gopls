@@ -60,7 +60,7 @@ func NewHandler(manager *gopls.Manager) server.ToolHandlerFunc {
 
 		// Count lines in the file to get proper range
 		lines := strings.Count(string(content), "\n")
-		
+
 		// Request code actions for organizing imports
 		codeActions, err := client.CodeActionForRange(ctx, uri, lsp.Range{
 			Start: lsp.Position{Line: 0, Character: 0},
@@ -109,7 +109,7 @@ func applyWorkspaceEdit(targetFile string, edit *lsp.WorkspaceEdit) error {
 			if err != nil {
 				return fmt.Errorf("failed to parse URI: %w", err)
 			}
-			
+
 			if filePath == targetFile {
 				if err := applyTextEdits(filePath, docEdit.Edits); err != nil {
 					return err
@@ -125,7 +125,7 @@ func applyWorkspaceEdit(targetFile string, edit *lsp.WorkspaceEdit) error {
 		if err != nil {
 			return fmt.Errorf("failed to parse URI: %w", err)
 		}
-		
+
 		if filePath == targetFile {
 			if err := applyTextEdits(filePath, edits); err != nil {
 				return err
@@ -180,14 +180,14 @@ func applyTextEdits(filePath string, edits []lsp.TextEdit) error {
 			// Multi-line edit
 			startLineContent := lines[startLine]
 			endLineContent := lines[endLine]
-			
+
 			if startChar > len(startLineContent) || endChar > len(endLineContent) {
 				return fmt.Errorf("invalid character position in multi-line edit")
 			}
 
 			// Create new content
 			newContent := startLineContent[:startChar] + edit.NewText + endLineContent[endChar:]
-			
+
 			// Replace the lines
 			newLines := append(lines[:startLine], newContent)
 			if endLine+1 < len(lines) {

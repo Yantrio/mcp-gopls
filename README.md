@@ -81,9 +81,23 @@ go install github.com/yantrio/mcp-gopls/cmd/mcp-gopls@latest
    }
    ```
 
+   Or with selective tools:
+   ```json
+   {
+     "mcpServers": {
+       "mcp-gopls": {
+         "command": "mcp-gopls",
+         "args": ["-tools", "GoToDefinition,FindReferences,Hover"]
+       }
+     }
+   }
+   ```
+
 4. Restart Claude Desktop
 
 ## Usage
+
+### Basic Usage
 
 ```bash
 # Run with default settings (uses gopls in PATH and current directory as workspace)
@@ -97,6 +111,36 @@ export GOPLS_PATH=/path/to/gopls
 export MCP_GOPLS_WORKSPACE=/path/to/project
 mcp-gopls
 ```
+
+### Tool Selection
+
+You can selectively enable or disable specific tools using CLI flags:
+
+```bash
+# List all available tools
+mcp-gopls -list-tools
+
+# Enable only specific tools
+mcp-gopls -tools=GoToDefinition,FindReferences,Hover
+
+# Exclude specific tools (all others will be enabled)
+mcp-gopls -exclude-tools=FormatCode,OrganizeImports
+
+# Combine with other flags
+mcp-gopls -workspace /path/to/project -tools=GoToDefinition,FindReferences
+```
+
+Available tools:
+- `GoToDefinition` - Navigate to the definition of a symbol
+- `FindReferences` - Find all references to a symbol
+- `GetDiagnostics` - Get diagnostics and errors for a file
+- `Hover` - Get hover information for a symbol
+- `RenameSymbol` - Rename a symbol across the codebase
+- `FindImplementers` - Find implementations of an interface
+- `ListDocumentSymbols` - List all symbols in a document
+- `SearchSymbol` - Search for symbols across the workspace
+- `FormatCode` - Format Go source code
+- `OrganizeImports` - Organize import statements
 
 ## Requirements
 

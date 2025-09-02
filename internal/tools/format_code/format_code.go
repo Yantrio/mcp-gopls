@@ -86,22 +86,22 @@ func applyTextEdits(filePath string, edits []lsp.TextEdit) error {
 	// For formatting, typically there's only one edit that replaces the entire content
 	// But let's handle the general case
 	text := string(content)
-	
+
 	// Apply edits in reverse order to avoid offset issues
 	for i := len(edits) - 1; i >= 0; i-- {
 		edit := edits[i]
-		
+
 		// Calculate offsets
 		startOffset, err := utils.CalculateOffset(text, edit.Range.Start)
 		if err != nil {
 			return fmt.Errorf("failed to calculate start offset: %w", err)
 		}
-		
+
 		endOffset, err := utils.CalculateOffset(text, edit.Range.End)
 		if err != nil {
 			return fmt.Errorf("failed to calculate end offset: %w", err)
 		}
-		
+
 		// Apply the edit
 		text = text[:startOffset] + edit.NewText + text[endOffset:]
 	}

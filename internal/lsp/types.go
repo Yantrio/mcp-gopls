@@ -185,8 +185,8 @@ type PrepareRenameResult struct {
 }
 
 type WorkspaceEdit struct {
-	Changes         map[string][]TextEdit               `json:"changes,omitempty"`
-	DocumentChanges []TextDocumentEdit                  `json:"documentChanges,omitempty"`
+	Changes         map[string][]TextEdit `json:"changes,omitempty"`
+	DocumentChanges []TextDocumentEdit    `json:"documentChanges,omitempty"`
 }
 
 type TextEdit struct {

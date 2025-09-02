@@ -91,13 +91,13 @@ func NewHandler(manager *gopls.Manager) server.ToolHandlerFunc {
 			}
 
 			startLine, startColumn := utils.ConvertToUserPosition(loc.Range.Start)
-			
+
 			// Read the line to get context
 			fileContent, err := os.ReadFile(locPath)
 			if err != nil {
 				continue
 			}
-			
+
 			lines := string(fileContent)
 			lineText := ""
 			currentLine := 1
